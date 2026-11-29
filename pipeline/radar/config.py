@@ -20,6 +20,7 @@ class ServerConfig:
     url: str = ""
     token_env: str = "RADAR_INGEST_TOKEN"  # noqa: S105 - 비밀이 아닌 환경 변수 이름
     token_file: str = ""
+    allow_http: bool = False
 
 
 @dataclass(frozen=True)
@@ -131,8 +132,8 @@ def check_server_config(server: ServerConfig, env: Mapping[str, str]) -> list[st
     parsed = urlparse(server.url)
     if not server.url or parsed.scheme not in ("https", "http") or not parsed.hostname:
         problems.append("[server] url 이 비었거나 형식이 틀립니다 (예: https://radar.example.com)")
-    elif parsed.scheme == "http" and parsed.hostname not in LOCAL_HOSTS:
-        problems.append("[server] url 은 https:// 여야 합니다 (http 는 localhost 테스트만 허용)")
+    elif parsed.scheme == "http" and not server.allow_http and parsed.hostname not in LOCAL_HOSTS:
+        problems.append("[server] url 은 https:// 여야 합니다 (http 는 localhost 테스트만 허용, 또는 allow_http = true)")
     if read_token(server, env) is None:
         hint = f"환경 변수 {server.token_env}" + (
             f" 또는 파일 {server.token_file} (권한 600)" if server.token_file else ""

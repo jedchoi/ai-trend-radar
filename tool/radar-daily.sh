@@ -26,11 +26,19 @@ done
 [ -d "$LOCK" ] && [ "$(cat "$LOCK/pid" 2>/dev/null)" = "$$" ] || { log "잠금을 얻지 못함"; exit 1; }
 trap 'rm -rf "$LOCK"' EXIT
 
-PORT="$(grep -E '^RADAR_PORT=' "$LOCAL/.env" 2>/dev/null | cut -d= -f2)"; PORT="${PORT:-8000}"
-# 서버를 켜고 (꺼져 있으면) 코드가 바뀌었으면 새로 빌드해 반영한다 (바뀐 게 없으면 그대로, 몇 초)
-log "서버 확인 · 최신 코드 반영"
-"$ROOT/tool/radar-up.sh" --server-only >> "$LOCAL/logs/server-up.log" 2>&1 || log "서버 갱신 실패 (로그: .local/logs/server-up.log)"
-for _ in $(seq 1 60); do curl -fsS "http://127.0.0.1:$PORT/api/v1/health" >/dev/null 2>&1 && break; sleep 3; done
+SERVER_URL="$(grep -E '^[[:space:]]*url[[:space:]]*=' "$CONFIG" 2>/dev/null | head -n1 | sed -E 's/.*=[[:space:]]*"([^"]+)".*/\1/')"
+case "$SERVER_URL" in
+  ""|http://127.0.0.1*|http://localhost*)
+    PORT="$(grep -E '^RADAR_PORT=' "$LOCAL/.env" 2>/dev/null | cut -d= -f2)"; PORT="${PORT:-8000}"
+    # 서버를 켜고 (꺼져 있으면) 코드가 바뀌었으면 새로 빌드해 반영한다 (바뀐 게 없으면 그대로, 몇 초)
+    log "로컬 서버 확인 · 최신 코드 반영"
+    "$ROOT/tool/radar-up.sh" --server-only >> "$LOCAL/logs/server-up.log" 2>&1 || log "서버 갱신 실패 (로그: .local/logs/server-up.log)"
+    for _ in $(seq 1 60); do curl -fsS "http://127.0.0.1:$PORT/api/v1/health" >/dev/null 2>&1 && break; sleep 3; done
+    ;;
+  *)
+    log "원격 서버 사용: $SERVER_URL"
+    ;;
+esac
 
 cd "$ROOT/pipeline" || exit 1
 if [ "${1:-}" = "--backfill" ]; then

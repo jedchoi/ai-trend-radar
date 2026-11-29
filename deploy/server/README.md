@@ -28,6 +28,13 @@ curl -s https://$RADAR_DOMAIN/api/v1/health      # {"status":"ok","latest_date":
 
 `proxy` 서비스를 빼고, 기존 프록시에서 `api:8000` (또는 `127.0.0.1:<열어 둔 포트>`) 으로 넘긴다. 그때도 외부에는 HTTPS 만 연다.
 
+## 도메인 없이 IP + 포트로 올릴 때 (Oracle Cloud 등 다른 서비스와 함께 쓸 때)
+
+저장소 루트의 `./deploy_oracle.sh` 를 서버에서 실행하면 Caddy 없이 `db` + `api` 만 띄워 `8001` 포트로 노출한다 (`docker-compose.ip.yml`).
+- Oracle Cloud 콘솔의 Security List (인그레스 규칙) 에서도 TCP `8001` 포트를 허용해야 한다.
+- Mac 의 `pipeline.toml` 에서 `[server]` 에 `url = "http://<서버 IP>:8001"` 과 `allow_http = true` 를 넣으면 매일 06:00 수집 결과를 이 서버로 올린다.
+- 앱 APK 는 `tool/build-apk.sh --server-url http://<서버 IP>:8001 --install` 로 빌드한다.
+
 ## 운영
 
 | 할 일 | 명령 |

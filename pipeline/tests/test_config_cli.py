@@ -51,6 +51,8 @@ def test_server_url_must_be_https(config):
     ]:
         cfg = dataclasses.replace(config, server=ServerConfig(url=url, token_env="RADAR_TEST_TOKEN"))
         assert (check_server_config(cfg.server, {"RADAR_TEST_TOKEN": "t"}) == []) is ok, url
+    cfg_http = dataclasses.replace(config, server=ServerConfig(url="http://203.0.113.10:8001", token_env="RADAR_TEST_TOKEN", allow_http=True))
+    assert check_server_config(cfg_http.server, {"RADAR_TEST_TOKEN": "t"}) == []
 
 
 def test_token_from_env_or_file(tmp_path):
