@@ -9,7 +9,7 @@ echo "AI Trend Radar 서버 배포 (포트 ${RADAR_PORT})"
 echo "=================================================="
 
 # 1. 필요한 도구 설치 (이미 있으면 건너뜀)
-if ! command -v docker >/dev/null 2>&1; then
+if ! command -v docker >/dev/null 2>&1 || ! docker compose version >/dev/null 2>&1; then
     sudo apt update -y
     sudo apt install -y docker.io docker-compose-v2 git iptables-persistent
 fi
